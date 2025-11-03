@@ -25,6 +25,9 @@ override.tf.json
 .terraformrc
 terraform.rc
 
+# Terraform lock file
+.terraform.lock.hcl
+
 # Sensitive files detected in current folder
 **/.env
 **/*.env
@@ -38,3 +41,11 @@ secrets.yml
 config.yaml
 config.json
 credentials.json
+
+# Universal patterns
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
