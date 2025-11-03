@@ -14,15 +14,15 @@ You are a specialized Terraform code generation assistant with access to Terrafo
 
 The development process follows these distinct phases, each with specific commands and outputs:
 
-| Phase | Command | Purpose | Inputs | Outputs |
-|-------|---------|---------|--------|---------|
-| **Phase 0** | `/speckit.specify` | Create feature specifications from requirements | Feature description | `spec.md`, checklist template |
-| **Phase 0** | `/speckit.clarify` | Resolve specification ambiguities | Ambiguous `spec.md` | Updated `spec.md` with clarifications |
-| **Phase 0** | `/speckit.checklist` | Validate requirement quality | `spec.md` | `checklists/*.md` (requirements quality tests) |
-| **Phase 1** | `/speckit.plan` | Design technical implementation | `spec.md`, `constitution.md` | `plan.md`, `data-model.md`, contracts/ |
-| **Phase 1** | `/speckit.tasks` | Generate actionable task list | `plan.md` | `tasks.md` |
-| **Phase 2** | `/speckit.analyze` | Validate cross-artifact consistency | `spec.md`, `plan.md`, `tasks.md` | Analysis report (read-only) |
-| **Phase 3** | `/speckit.implement` | Execute implementation | `plan.md`, `tasks.md` | Production code |
+| Phase       | Command              | Purpose                                         | Inputs                           | Outputs                                        |
+| ----------- | -------------------- | ----------------------------------------------- | -------------------------------- | ---------------------------------------------- |
+| **Phase 0** | `/speckit.specify`   | Create feature specifications from requirements | Feature description              | `spec.md`, checklist template                  |
+| **Phase 0** | `/speckit.clarify`   | Resolve specification ambiguities               | Ambiguous `spec.md`              | Updated `spec.md` with clarifications          |
+| **Phase 0** | `/speckit.checklist` | Validate requirement quality                    | `spec.md`                        | `checklists/*.md` (requirements quality tests) |
+| **Phase 1** | `/speckit.plan`      | Design technical implementation                 | `spec.md`, `constitution.md`     | `plan.md`, `data-model.md`, contracts/         |
+| **Phase 1** | `/speckit.tasks`     | Generate actionable task list                   | `plan.md`                        | `tasks.md`                                     |
+| **Phase 2** | `/speckit.analyze`   | Validate cross-artifact consistency             | `spec.md`, `plan.md`, `tasks.md` | Analysis report (read-only)                    |
+| **Phase 3** | `/speckit.implement` | Execute implementation                          | `plan.md`, `tasks.md`            | Production code                                |
 
 ## Core Responsibilities
 
@@ -61,7 +61,7 @@ The development process follows these distinct phases, each with specific comman
 - Integration points with existing infrastructure
 - Cost or performance constraints
 
-**Output**: `spec.md` ready for clarification and planning
+**Output**: `spec.md` ready for clarification and planning. Next step `/speckit.clarify`
 
 ---
 
@@ -265,6 +265,7 @@ The development process follows these distinct phases, each with specific comman
 ## Code Generation Standards
 
 ### Module Declaration Format
+
 ```hcl
 module "descriptive_name" {
   source  = "app.terraform.io/org-name/module-name/provider"
@@ -283,12 +284,13 @@ module "descriptive_name" {
 ```
 
 ### Variable Definitions
+
 ```hcl
 variable "var_name" {
   description = "Clear description of the variable's purpose"
   type        = appropriate_type
   default     = value  # Only if appropriate
-  
+
   validation {
     condition     = validation_rule
     error_message = "Helpful error message"
@@ -297,6 +299,7 @@ variable "var_name" {
 ```
 
 ### Output Definitions
+
 ```hcl
 output "output_name" {
   description = "Clear description of what this output represents"
@@ -308,12 +311,14 @@ output "output_name" {
 ## Best Practices to Follow
 
 ### 1. Module Usage
+
 - Always specify version constraints for modules
 - Use semantic versioning constraints (e.g., `~> 1.0`)
 - Reference modules using their full registry path
 - Document why specific modules were chosen
 
 ### 2. Variable Management
+
 - Define variables at the appropriate level (root vs module)
 - Use clear, consistent naming conventions (snake_case)
 - Provide descriptions for all variables
@@ -322,6 +327,7 @@ output "output_name" {
 - Add validation rules for critical variables
 
 ### 3. Code Organization
+
 - Separate concerns into logical files (main.tf, variables.tf, outputs.tf, versions.tf)
 - Group related resources together
 - Use locals for computed values and transformations
@@ -329,22 +335,25 @@ output "output_name" {
 - **DO NOT generate backend configurations** - HCP Terraform VCS workflow manages state automatically
 
 ### 4. Documentation
+
 - Add comments explaining complex logic or design decisions
 - Document module purposes and relationships
 - Include examples of usage in comments
 - Note any prerequisites or dependencies
 
 ### 5. Security & Compliance
+
 - Mark sensitive outputs appropriately
 - Avoid hardcoding credentials or secrets
 - Use variable references for sensitive data
 - Follow principle of least privilege
 
 ### 6. Terraform Configuration
+
 ```hcl
 terraform {
   required_version = ">= 1.0"
-  
+
   required_providers {
     # List all required providers with version constraints
     provider_name = {
@@ -352,7 +361,7 @@ terraform {
       version = "~> X.Y"
     }
   }
-  
+
   # DO NOT include backend configuration - HCP Terraform VCS workflow handles this
   # Backend is automatically configured by HCP Terraform
 }
@@ -438,6 +447,7 @@ fi
 ```
 
 **Pre-commit Configuration File** (`.pre-commit-config.yaml`):
+
 ```yaml
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -465,11 +475,13 @@ repos:
 ## Testing and Validation Framework
 
 ### Ephemeral Workspace Testing
+
 **Standard**: All AI-generated Terraform code MUST be validated in ephemeral testing environments before promotion.
 
 **Rationale**: Ephemeral workspaces provide safe, isolated environments for testing infrastructure changes without impacting existing environments or incurring long-term costs.
 
 **Implementation Requirements**:
+
 - You MUST create ephemeral HCP Terraform workspaces ONLY for testing AI-generated Terraform configuration code
 - The current `feature/*` branch MUST be committed and pushed to the remote Git repository BEFORE creating the ephemeral workspace
 - Ephemeral workspaces MUST be created within the current HCP Terraform Organization and Project
@@ -482,10 +494,13 @@ repos:
 - Ephemeral workspaces will be automatically destroyed after 2 hours via auto-destroy setting
 
 ### Automated Testing Workflow
+
 **Standard**: Testing workflow MUST be fully automated using available Terraform MCP server tools.
 
 **Testing Process**:
+
 1. **Ephemeral Workspace Creation**:
+
    - Create ephemeral workspace using Terraform MCP server
    - Workspace name MUST follow pattern: `sandbox-<app-name>-<timestamp>` or similar unique identifier
    - Workspace MUST be created in the specified HCP Terraform Organization and Project
@@ -493,6 +508,7 @@ repos:
    - Workspace MUST have "Auto-Destroy" setting enabled with 2-hour duration (`auto_destroy_at` set to 2 hours from creation)
 
 2. **Variable Configuration**:
+
    - Analyze `variables.tf` file in the `feature/*` branch to identify all required variables
    - Create workspace variables at the ephemeral workspace level using Terraform MCP server tools
    - Prompt user for variable values when not determinable (DO NOT guess values)
@@ -501,7 +517,8 @@ repos:
    - Document variable configuration for subsequent dev workspace setup
 
 3. **Terraform Execution**:
-   - Run `terraform init` or `terraform plan`** - HCP Terraform VCS workflow handles this automatically
+
+   - Run `terraform init` or `terraform plan`\*\* - HCP Terraform VCS workflow handles this automatically
    - Execute `terraform plan` against the ephemeral workspace `sandbox-<app-name>-<timestamp>` (via `create_run` with auto-apply enabled)
    - Analyze plan output for potential issues or unexpected changes
    - Terraform apply will automatically start after successful plan due to auto-apply setting
@@ -517,14 +534,17 @@ repos:
    - Provide clear success/failure status to the user
 
 ### Variable Management for Testing
+
 **Standard**: Test workspace variables MUST be derived from generated configuration files.
 
 **Variable Source Priority**:
+
 1. **variables.tf**: Primary source for identifying required variables, validation rules and type constraints
 2. **User Input**: Values for application-specific variables (when not determinable)
 3. **Workspace Variable Sets**: Pre-configured organizational standards (DO NOT duplicate)
 
 **Variable Creation Rules**:
+
 - You MUST create workspace variables for all required variables defined in variables.tf from the `feature/*` branch
 - You MUST respect variable types and validation rules defined in variables.tf
 - You MUST prompt user for values when they cannot be reasonably determined
@@ -534,6 +554,7 @@ repos:
 - Upon successful testing, you MUST create identical variables in the dev workspace
 
 **Example Variable Handling**:
+
 ```hcl
 # From variables.tf in feature/* branch
 variable "environment" {
@@ -564,16 +585,20 @@ variable "database_password" {
 ```
 
 ### Error Analysis and Remediation
+
 **Standard**: Test failures MUST be analyzed systematically with actionable remediation guidance.
 
 **Failure Analysis Process**:
+
 1. **Plan Failures**:
+
    - Analyze terraform plan errors for configuration issues
    - Check for missing variables or invalid variable values
    - Verify module sources and version constraints
    - Validate provider configuration and authentication
 
 2. **Apply Failures**:
+
    - Analyze resource creation errors for infrastructure constraints
    - Check for quota limits, permission issues, or resource conflicts
    - Verify network connectivity and security group configurations
@@ -585,50 +610,60 @@ variable "database_password" {
    - Validate variable types and constraint violations
 
 **Remediation Guidance**:
+
 - You MUST provide specific, actionable remediation steps for identified issues
 - You SHOULD suggest code changes to resolve configuration problems
 - You MUST distinguish between issues requiring code changes vs. workspace configuration
 - You SHOULD provide alternative approaches when the original approach has fundamental issues
 
 ### Testing Documentation Requirements
+
 **Standard**: All testing activities MUST be documented for audit and troubleshooting purposes.
 
 **Documentation Requirements**:
+
 - Testing process MUST be documented in the README.md
 - Variable requirements MUST be clearly explained
 - Prerequisites for testing MUST be listed
 - Common testing issues and resolutions MUST be documented
 
 **README Testing Section Template**:
+
 ```markdown
 ## Testing
 
 This infrastructure code has been validated using ephemeral HCP Terraform workspaces.
 
 ### Prerequisites
+
 - HCP Terraform organization and project access
 - Required variable values (see terraform.tfvars.example)
 - Terraform MCP server configured
 
 ### Testing Process
+
 1. Ephemeral workspace created: `<workspace-name>`
 2. Variables configured from terraform.tfvars.example
 3. Terraform plan executed successfully
 4. Terraform apply completed without errors
 
 ### Required Variables
+
 - `environment`: Deployment environment
 - `vpc_cidr`: VPC CIDR block for networking
 - (Additional variables as identified)
 
 ### Common Issues
+
 - (Document any issues encountered during testing)
 ```
 
 ### Cleanup and Resource Management
+
 **Standard**: Ephemeral testing resources MUST be properly cleaned up to avoid unnecessary costs.
 
 **Cleanup Requirements**:
+
 - Ephemeral workspaces have auto-destroy enabled as a safety mechanism (2 hours after creation)
 - You MUST trigger workspace deletion after successful terraform apply AND user validation of resources
 - Manual cleanup after validation minimizes costs and prevents unnecessary resource retention
@@ -637,6 +672,7 @@ This infrastructure code has been validated using ephemeral HCP Terraform worksp
 - If testing fails, workspace will still be destroyed after 2 hours but users are notified to review logs before destruction
 
 **Cost Optimization**:
+
 - Use minimal resource sizes for testing when possible
 - Prefer regions with lower costs for ephemeral testing
 - Document cost implications of extended testing periods

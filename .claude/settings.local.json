@@ -34,12 +34,15 @@
       "SlashCommand(/speckit.tasks)",
       "SlashCommand(/speckit.analyze)",
       "SlashCommand(/speckit.checklist)",
-      "SlashCommand(/speckit.implement)"
+      "SlashCommand(/speckit.implement)",
+      "Bash(git branch:*)",
+      "Bash(command -v:*)",
+      "Bash(/dev/null)"
     ]
   },
+  "model": "claude-haiku-4-5-20251001",
   "enableAllProjectMcpServers": true,
   "enabledMcpjsonServers": [
     "terraform"
-  ],
-  "model": "claude-haiku-4-5-20251001"
+  ]
 }
